@@ -14,7 +14,7 @@
 \usepackage[hidelinks,unicode]{hyperref}
 % Set \thesisdraftfalse here for a copy without the DRAFT watermark.
 \newif\ifthesisdraft
-\thesisdrafttrue
+\thesisdraftfalse
 \ifthesisdraft
   \AddToHook{shipout/foreground}{%
     \put(.5\paperwidth,-.5\paperheight){%
@@ -81,7 +81,7 @@ input degradation, grouped evaluation\par
 \input{chapters/07_msm}
 \input{chapters/08_vifailback}
 \input{chapters/09_discussion}
-\input{chapters/10_conclusion}
+\input{chapters/10_conclusion_reworked}
 \ifdefined\ThesisReviewCopy\else
 \input{appendices/I_ai_assistance}
 \clearpage

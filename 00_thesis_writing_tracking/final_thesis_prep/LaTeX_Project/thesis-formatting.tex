@@ -6,9 +6,15 @@
 \setlength{\parskip}{0pt}
 \setlength{\parindent}{6mm}
 \newcommand{\apaprose}{%
-  \onehalfspacing\raggedright
+  \onehalfspacing
   \setlength{\parindent}{6mm}\setlength{\parskip}{0pt}}
 \AtBeginEnvironment{longtable}{\singlespacing}
+% Preserve reference-list alignment and bibliography-specific text formatting.
+\let\ThesisOriginalTexttt\texttt
+\AtBeginBibliography{\raggedright\let\texttt\ThesisOriginalTexttt}
+% Let inline code wrap without changing its characters or adding hyphens.
+\renewrobustcmd{\texttt}[1]{%
+  \begingroup\urlstyle{tt}\nolinkurl{#1}\endgroup}
 
 % Moderate, positive physical gaps. Keep report.cls fonts, numbering and
 % no-break behavior. Its negative before-skip convention suppresses first-
@@ -34,6 +40,13 @@
   {-2ex\@plus -.8ex \@minus -.2ex}{}{\ThesisSpacingPatchFailed}
 \patchcmd{\subsubsection}{1.5ex \@plus .2ex}%
   {.8ex \@plus .2ex}{}{\ThesisSpacingPatchFailed}
+
+% Keep headings left-aligned while body paragraphs use full justification.
+\patchcmd{\section}{\normalfont}{\raggedright\normalfont}{}{\ThesisSpacingPatchFailed}
+\patchcmd{\subsection}{\normalfont}{\raggedright\normalfont}{}{\ThesisSpacingPatchFailed}
+\patchcmd{\subsubsection}{\normalfont}{\raggedright\normalfont}{}{\ThesisSpacingPatchFailed}
+\patchcmd{\paragraph}{\normalfont}{\raggedright\normalfont}{}{\ThesisSpacingPatchFailed}
+\patchcmd{\subparagraph}{\normalfont}{\raggedright\normalfont}{}{\ThesisSpacingPatchFailed}
 
 % A centered abstract heading shared by all editions; no negative offsets.
 \newcommand{\ThesisAbstractHeading}{%

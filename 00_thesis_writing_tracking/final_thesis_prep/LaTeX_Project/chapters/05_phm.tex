@@ -1,12 +1,12 @@
 \chapter{PHM Case Study: Target Construction, Proxy Validity, and Sensor-Group Fusion}
 \label{ch:phm}
-PHM establishes the target-validity problem that precedes the paired vision--sensor
-studies: machine measurements predict a proxy constructed from post-run tooth
-photographs. The principal held-out-experiment comparison did not establish lower error
-for three-group sensor fusion than for a training-mean constant. Photographs supply
+PHM2026 (hereafter PHM) examines how to define a prediction target before testing paired vision--sensor
+models. Machine measurements predict a proxy constructed from post-run tooth photographs.
+When entire experiments were held out, fusion of three sensor groups did not establish
+lower error than a constant prediction based on the training mean. Photographs supply
 supervision rather than an inference-time image branch in that comparison. Separate
-visual diagnostics examine target emulation and appearance agreement without an
-independent physical-damage reference.
+visual diagnostics test how well models reproduce the target and agree with judgments
+of appearance. These diagnostics lack an independent reference for physical damage.
 
 \section{Study Objective and Relationship to the Research Questions}
 The study addresses R1 by separating target validity from the correspondence and
@@ -32,11 +32,12 @@ sensor sequences increase the number of stored observations without increasing t
 number of independently acquired experiments to the same extent.
 
 Experiment and run identifiers are retained through derived manifests. Tooth identity
-and image role define target generation, whereas archive/member identity and measurement
-provenance define sensor features. Their correspondence is principally at run level.
-This supports joining measurements to a post-run proxy, rather than asserting
-hardware-synchronised image/sensor events or prospective image availability. These associations are documented in the manifests and implementation; the raw archive
-contents have not been fully rechecked independently.\ev{PHM experiments and acquisition
+and image role determine how targets are generated. Sensor features retain the identities
+of their archives, members and source measurements. Images and sensors are linked mainly
+by run, which allows measurements to be joined to a post-run proxy. This link does not
+establish hardware-synchronised events or show that images would be available before a
+prediction. The manifests and implementation document these associations, but the raw
+archive contents have not been fully rechecked independently.\ev{PHM experiments and acquisition
 sources}{\EvidenceRef{E018}{}}
 
 \subsection{Supervision and Dependence Limits}
@@ -44,45 +45,45 @@ The target depends on acquisition geometry, illumination, texture and image-proc
 choices as well as possible surface damage. In EXP-A and EXP-B, tooth indices 1--4 and
 5--28 had different image-role coverage. Because tooth identity and view role were
 confounded, comparing their candidate-area percentages could mix material differences
-with acquisition differences. The v3 exclusion described below addresses this particular
-problem; it does not independently validate the retained twenty-four teeth.
+with acquisition differences. The v3 exclusion described below addresses this acquisition problem. The retained
+twenty-four teeth still lack independent validation.
 
 The organisers reported possible overlap
 between EXP-A Run-2 and Run-1; the reported count of 311 files was not independently
 verified.\ev{Organiser-reported overlap in EXP-A}{\EvidenceRef{E018}{}}
-A separate internal project diagnostic examined equality between derived sequences.
+A separate diagnostic check examined equality between derived sequences.
 Its report gives equality of 372 feature rows across 72 derived spectral features for
-two runs. That is evidence about its extracted representation, not byte-level proof
-that complete raw archives are identical.\ev{Internal project spectral
+two runs. This equality concerns the extracted representation. It does not show that the complete
+raw archives are identical at byte level.\ev{Internal project spectral
 diagnostic}{\EvidenceRef{E035}{}} Both nominal runs remain visible in the historical
 analysis. The small number of independent experiments, unequal run lengths and changing
 acquisition conditions limit broad generalisation even when train/test identifiers do
 not overlap.
 
 \section{Preparation, Exploratory History, and Target-Version Lineage}
-Preparation distinguished structural eligibility from scientific validity. Source
+Preparation checked whether observations could enter the model separately from whether
+they supported a valid scientific target. Source
 manifests retained experiment, run, tooth and image identities; sensor inspection
 considered channel presence, units, finite values, temporal coverage and operating-state
-eligibility. The early EXP-A exploration used runs 1, 3 and 5 and remains a deliberately
-narrower historical analysis, not evidence that every later included run received the
-same exploratory scrutiny. Its protected outputs were not rewritten to match the later
-all-run population.
+eligibility. The early EXP-A exploration used runs 1, 3 and 5. It deliberately covered fewer runs;
+later inclusion did not mean that every run received the same exploratory scrutiny. The
+original outputs were preserved when the study expanded to all runs.
 
 Minute-level representations summarise process and sensor variables instead of passing
 the entire waveform to the principal model. Timestamp and coverage checks support
-sequence assembly, while aggregation can discard transients. The high-frequency tutorial
-has different representation provenance. Duplicate diagnostics, missingness masks and
-exclusions therefore remain tied to their producing configurations; combining them would
-define a different dataset from that which generated the historical predictions.\ev{PHM
+sequence assembly, while aggregation can discard transients. The high-frequency tutorial constructs its representations differently. Duplicate checks,
+missingness masks and exclusions therefore apply to the configurations that produced
+them. Combining these choices would create a different dataset from the one used for
+the historical predictions.\ev{PHM
 domain implementation}{\EvidenceRef{E032}{}}
 
 \subsection{Target Definition and Version History}
-The current-end-of-run target is a percentage of a fixed visible-flank region classified
-as candidate area. It is not remaining useful life, a native failure class, or a
-calibrated physical spall-area measurement. A run-level target aggregates the largest
-three tooth values. Raw target values and a causal monotonic transformation are separate
-outcomes; monotonic processing cannot serve as independent evidence that the raw
-measurements track deterioration.
+The target for the end of the current run is the percentage of a fixed visible-flank
+region classified as candidate area. It is not remaining useful life, a native failure
+class, or a calibrated measurement of physical spall area. A run-level target aggregates the largest
+three tooth values. Raw target values and a causal monotonic transformation are separate outcomes. Applying
+that transformation does not independently show that the raw measurements track
+deterioration.
 
 \begin{table}[htbp]
 \caption{Versions of the PHM Condition Proxy}\label{tab:phm-target-lineage}
@@ -110,10 +111,9 @@ proxy}{\EvidenceRef{E021}{}}
 \section{Investigation A: Image-Derived Target Construction and Assessment}
 The visual investigation has three distinct layers: producing a deterministic target,
 fitting a model to that target, and assessing how closely that target represents
-physical damage. The first two layers can be inspected from code, saved targets and
-prediction artefacts. The third requires external reference evidence. Agreement with a
-heuristic mask is insufficient because it evaluates reproduction of the same rule that
-supplied supervision. This distinction also applies to the detector trained on heuristic
+physical damage. Code, saved targets and predictions allow the first two layers to be checked. Assessing
+physical damage requires an external reference. Agreement with a heuristic mask only
+shows how well the model reproduces the rule that supplied its training target. This distinction also applies to the detector trained on heuristic
 pseudo-boxes: its localisation metrics are defined relative to those boxes, not
 expert-annotated defects. The separate scalar, detector and multitask routes therefore
 remain different experiments with different outputs and comparison units.\ev{Visual
@@ -124,11 +124,10 @@ Without organiser-supplied continuous damage labels, an explicit and reproducibl
 candidate-area statistic offered an engineering starting point. The implementation
 measures dark, horizontally extended regions within a chosen flank ROI. Its percentage
 denominator is the ROI area, so a change in ROI changes the numerical scale even if the
-same pixels are selected. The term ``candidate'' is substantive: reflectance, machining
-texture and acquisition artefacts may satisfy the image rule without being physical
-damage. The target can consequently support a study of proxy prediction and measurement
-sensitivity. It cannot by itself support a claim about tooth material loss or
-maintenance necessity.\ev{Candidate measurement
+same pixels are selected. The term ``candidate'' matters because reflectance, machining texture and acquisition
+artefacts may satisfy the image rule without being physical damage. The target allows
+us to study proxy prediction and sensitivity to measurement choices. Claims about tooth
+material loss or the need for maintenance require independent evidence.\ev{Candidate measurement
 function}{\EvidenceRef{E033}{measure\_damage\_candidate}}
 
 \subsection{Image Processing and Aggregation}
@@ -160,10 +159,10 @@ covariate}{\EvidenceRef{E022}{}}
 Prediction error measures how well a model reproduces the target on held-out images,
 teeth or runs under the specified split. The separate appearance assessment compares
 selected images with human judgments. A continuous physical-area reference would require
-independent measurements or area annotations. The retained appearance-based and
-AnomalyDINO-style diagnostics, which compare pretrained DINOv2 visual features for anomaly detection, are useful for finding conspicuous disagreements, but
-their selection and development exposure prevent treating them as an untouched
-validation cohort.
+independent measurements or area annotations. The appearance-based and AnomalyDINO-style diagnostics can reveal conspicuous
+disagreements. The latter compare pretrained DINOv2 visual features for anomaly
+detection. However, the images were selected and examined during development, so they
+cannot serve as an untouched validation cohort.
 
 The retained evidence contains no independent expert area masks or physical reference
 measurements that establish population-wide target accuracy, calibrated area percentages
@@ -192,33 +191,29 @@ visual diagnostic scores}{\EvidenceRef{E022}{}, \EvidenceRef{E034}{}}
 
 The blind appearance report records agreement on 30 of 38 determinate images (78.9\%),
 after four unsure exclusions from 42 proxy-selected extremes. The best of twenty
-DINOv2 self-supervised visual-feature configurations agreed on 29 of those 38 (76.3\%). One reviewer, selection of
-extremes and reuse of the same judgments for configuration comparison preclude
-population-wide validation or a claim of established method superiority.\ev{Selected
+DINOv2 self-supervised visual-feature configurations agreed on 29 of those 38 (76.3\%). These checks used one reviewer, selected extreme cases and reused the same judgments
+to compare configurations. They therefore cannot validate the target across the
+population or establish that a method is superior.\ev{Selected
 appearance checks}{\EvidenceRef{E020}{}}
 
 Detector diagnostics report very small attainable recall against dense heuristic boxes
-and a mismatch between predicted-box and pseudo-box scales. Those observations qualify
-this training recipe and supervision geometry. Activation energy near an apparent
-surface region does not independently prove correct localisation or identify a unique
-causal failure mechanism. Likewise, the saved image-regression row included in a later
+and a mismatch between predicted-box and pseudo-box scales. These findings apply to the tested training recipe and the geometry of its supervision.
+Strong activation near an apparent surface region does not independently verify
+localisation or identify a unique cause of failure. Likewise, the saved image-regression row included in a later
 summary is explicitly not LOEO and lacks EXP-B predictions. Its assessment population
-therefore differs from that of the twenty-run sensor LOEO comparison. The retained
-visual work establishes reproducible implementation and consequential supervision
-limitations, rather than verified physical damage detection.\ev{Training-mean errors by
+therefore differs from that of the twenty-run sensor LOEO comparison. The visual work documents an implementation that can be reproduced and shows how the
+choice of supervision limits it. Physical damage detection remains unverified.\ev{Training-mean errors by
 target version}{\EvidenceRef{E021}{}}\ev{Detector diagnostics}{\EvidenceRef{E034}{}}
 
 \section{Investigation B: Sensor-Based Condition Prediction}
 The sensor investigation asks whether run-level inputs available without post-run
 imaging predict the provisional condition statistic. Images supply supervision in this
 task, not a deployable inference branch. The comparison includes a training-mean
-constant, a single sensor encoder and combinations of sensor-feature groups. Maintaining
-that distinction prevents the broad phrase ``multimodal fusion'' from obscuring a change
-in experimental question. A successful result would establish prediction of a particular
-proxy under a particular split. A failed result leaves several possible explanations,
-including target noise, acquisition shift, limited independent training support,
-representation loss and optimisation limits. The observed comparison alone does not
-identify which explanation dominates.\ev{Sensor and fusion
+constant, a single sensor encoder and combinations of sensor-feature groups. Keeping these roles distinct makes clear which question the sensor-fusion experiment
+answers. A successful result would establish prediction of a particular
+proxy under a particular split. A failed result could reflect target noise, changes in acquisition conditions, limited
+independent training data, information lost in the representation or optimisation limits.
+The comparison does not determine which explanation dominates.\ev{Sensor and fusion
 implementation}{\EvidenceRef{E030}{}}
 
 \subsection{Inputs and Preprocessing}
@@ -234,24 +229,23 @@ raw-waveform Transformer input. A separate spectral analysis constructs a 72-fea
 array from high-frequency vibration.
 
 The custom PHM model forms shared channel-wise patches and applies positional encoding,
-a Transformer encoder and masked pooling. Padding and any-valid-time patch masks are
-explicit in source. Their existence does not prove historical invariance to batch length
-or resolve earlier patch-grid concerns. The principal LOEO runner fits its transformations within each training fold.
-The feature definition is anchored to the sensor-feature implementation and retained
-fusion configuration. The historical fixed-split experiment fitted the three-group fusion model.\ev{Minute-feature implementation and configuration}
+a Transformer encoder and masked pooling. The source explicitly implements padding and masks that mark patches containing any
+valid time positions. The source alone cannot show whether outputs in historical runs
+were insensitive to batch length; the earlier patch-grid concerns remain unresolved. The principal LOEO runner fits its transformations within each training fold.
+The sensor-feature implementation and saved fusion configuration define the features. The historical fixed-split experiment fitted the three-group fusion model.\ev{Minute-feature implementation and configuration}
 {\EvidenceRef{E124}{}}\ev{Historical fixed-split model identity}
 {\EvidenceRef{E025}{}}\ev{Patch and mask
 computation}{\EvidenceRef{E029}{patchify}}
 
 \subsection{Reference Predictors and Model Configurations}
-The training-mean constant is essential because the target scale and between-experiment
-distribution can make a visually plausible prediction uncompetitive. Ridge regression is a supplementary regularised run-summary reference; its historical
+A prediction can look plausible yet perform worse than the training mean when the target
+scale or its distribution changes between experiments. The training-mean constant
+therefore provides an essential reference. Ridge regression is a supplementary regularised run-summary reference; its historical
 v2 fixed-split result is recorded separately in Appendix~\ref{app:supplementary-results}, Section~\ref{sec:phm-ridge-supplement}.
 It is not an additional row in the principal v3 LOEO comparison. The custom PatchTST scalar path uses width 32,
 two encoder layers, four heads, feed-forward width 64, patch length 16 and stride 8 in
-the retained configuration. An optional profile head constrains outputs to sorted
-ascending tooth statistics through positive increments; it does not preserve positional
-tooth identity.
+the retained configuration. An optional profile head uses positive increments to produce tooth statistics sorted in
+ascending order. Sorting removes the link between each value and its tooth position.
 
 The retained \texttt{fused\_all\_three} gives context, RMS and condition-indicator
 groups separate encoders, concatenates their embeddings and applies a scalar head. This
@@ -259,8 +253,7 @@ is feature-level multi-source sensor fusion despite the class name
 \texttt{LateFusionRegressor}; neither probability stacking nor visual--sensor inference
 describes this path. Figure~\ref{fig:workflow-phm-feature-fusion} shows this
 sensor-group concatenation. The later four-arm code additionally distinguishes two RMS sources
-and an empty encoder group, which is excluded. Its process-conditioned fusion derives
-allocation from context features. These comparisons do not supply the unavailable
+and an empty encoder group, which is excluded. Its process-conditioned fusion uses context features to decide how to combine the groups. These comparisons do not supply the unavailable
 inference-time tooth image. Configured epoch caps remain separate from actual fold
 histories.\ev{Regression and Ridge implementation}{\EvidenceRef{E030}{}}\ev{Group provenance and
 gate}{\EvidenceRef{E028}{}}
@@ -274,9 +267,9 @@ B; train B/validate A/test F. Thus ``leave one experiment out'' does not mean fi
 both remaining experiments. Only three experiment identities support this analysis.
 
 The retained runner refits its normaliser on each training experiment; the distinct
-four-arm diagnostic is qualified in Section~\ref{sec:phm-diagnostics}. The complete historical training entry points and some fold records were not preserved
-with the recorded fixed-fusion and LOEO source revisions. Saved predictions therefore
-support result checks but not complete reconstruction of those training runs. The pinned
+four-arm diagnostic is qualified in Section~\ref{sec:phm-diagnostics}. Some original training scripts and fold records were not preserved with the source
+versions for fixed fusion and LOEO. Saved predictions allow the results to be checked,
+but these gaps prevent complete reconstruction of the training runs. The pinned
 target identity and saved target values establish that the principal comparison uses v3.
 For the separate fixed-split comparison, the recorded practical-improvement criterion
 was a reduction of 0.15 percentage points in run-level MAE.\ev{Recorded
@@ -337,13 +330,12 @@ underfit or overfit, and cross-experiment acquisition differences may dominate t
 training population. Twenty nominal runs also do not eliminate dependence caused by
 repeated or equal derived sequences.
 
-Run-cluster intervals describe resampling of saved outcomes conditional on fitted
-models. They do not quantify full training-seed variation or uncertainty over a
+Run-cluster intervals resample saved outcomes while holding the fitted models fixed.
+They do not capture full variation across training seeds or uncertainty over a
 population of independent test machines. With only three experiments, the number of
-genuinely different deployment domains remains small. The unresolved target meaning, the
-profile's loss of tooth identity and padding/provenance concerns additionally limit
-interpretation. These qualifications do not erase a negative comparison; they identify
-which hypothesis it actually challenges.\ev{PHM comparison and target
+distinct deployment domains remains small. Unresolved target meaning, the profile's
+loss of tooth identity, and concerns about padding and incomplete source records further
+limit interpretation. These limits define the scope of the negative comparison.\ev{PHM comparison and target
 validity}{\EvidenceRef{E104}{}}
 
 \section{Supplementary Diagnostics and Evaluation Sensitivity}
@@ -353,16 +345,16 @@ replacing the principal comparison. The HF/spectral tutorial reports MAE 1.2203 
 full 72-feature model against a v2 constant MAE 0.6797 on eight EXP-F runs.
 Reduced-feature variants performed better than that full model but none beat its
 constant. Repeatedly inspecting feature subsets on the same test split makes this a
-development diagnostic, not independent confirmation of the selected subset. The feature tables do not isolate overfitting as the cause of the result or establish
-byte-level duplication of complete raw archives.
+development diagnostic, not independent confirmation of the selected subset. The feature tables cannot determine whether overfitting caused the result or whether
+complete raw archives are duplicates at byte level.
 
 The four-arm study compares group regressors, concatenation, affine late fusion and
 context-conditioned embeddings, but fits its normaliser before rotating the folds.
 This preprocessing leak prevents treating it as an isolated LOEO assessment or merging
 its scores with the principal results. Raw-vibration and tooth-sector screens, AnomalyDINO
 sweeps, odd/even views, synthetic controls, teacher/oracle constructions and monotonic
-rescoring address separate uncertainties. An oracle or target-derived synthetic feature
-can demonstrate pipeline capacity without demonstrating deployable information. The
+rescoring address separate uncertainties. An oracle or synthetic feature derived from the target can show what the pipeline can
+fit, but not whether the required information is available when making a prediction. The
 study-specific records retain these diagnostics with their own target and exposure
 definitions; Appendix~\ref{app:supplementary-results}, Section~\ref{sec:phm-fourarm-supplement},
 retains the four-arm values separately from the principal comparison.\ev{HF

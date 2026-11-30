@@ -2,14 +2,15 @@
 \label{ch:conclusion}
 
 \section{Answer to the Main Research Question}
-The studies support designing process-aware multimodal monitoring around a valid
-prediction target, complementary observations and strong single-input references,
-then evaluating fusion on group-disjoint cases with matched fitting and reliability
-conditions. Fusion benefits were conditional on the task, and consistent adaptive
-robustness was not established; an independent welding study remains necessary to
-answer the original application-specific question.
-Combining camera and sensor predictions modestly improved completed-action failure
-ranking over sensor-only logistic regression in REASSEMBLE. Logistic stacking achieved failure AP
+The studies support designing process-aware multimodal monitoring around a valid prediction target
+and complementary observations. Strong single-input references are needed to assess
+what fusion adds. Comparisons should use group-disjoint cases with matched fitting
+procedures and input reliability conditions. Fusion benefits were conditional on the
+task, and consistent robustness from adaptive weighting was not established. An independent
+welding study remains necessary to answer the original application-specific question.
+Combining camera and sensor predictions modestly improved the ranking of failures in
+completed REASSEMBLE actions over sensor-only logistic regression. Logistic stacking
+achieved failure average precision (AP)
 0.4473, compared with 0.4294 for sensors and 0.4457 for equal probability averaging.
 Equal averaging scored similarly, and its difference from stacking remained unresolved.
 The result supports a conditional benefit from combining the available observations,
@@ -25,7 +26,7 @@ Chapter~\ref{ch:discussion} gives the detailed contrasts and their study-specifi
 boundaries.
 
 Together, the studies support evaluating each stream and simple fusion baselines before
-adding adaptive weighting. Consistent adaptive benefit under degraded but present inputs
+adding adaptive weighting, whose consistent benefit under degraded but present inputs
 remained unresolved. The evidence concerns condition estimation and retrospective
 assessment of completed events. It does not establish prospective weld-quality
 decisions, which require an independently verified outcome and observations available
@@ -34,19 +35,19 @@ at a prespecified decision time.
 \section{Supported Contributions}
 \textbf{SQ1 --- Representation comparison.} The thesis compared statistical sensor
 summaries, temporal encoders and visual representations under explicit task and fitting
-conditions. It identified useful combinations of sensor representations and promising
-visual pooling choices, while separating those findings from claims about learned
-temporal order or universal encoder superiority.
+conditions. It identified useful combinations of sensor representations and promising choices for
+pooling visual features. These findings do not establish learned temporal order or an
+encoder that is best across all tasks.
 
 \textbf{SQ2 --- Incremental fusion value.} The thesis estimated what fusion added over
-single-input predictors and equal averaging on common assessment observations. The
+single-input predictors and equal averaging when assessed on the same observations. The
 contrasting assembly and external results show why a fusion claim depends on its
 comparator, target and evaluation protocol.
 
 \textbf{SQ3 --- Reliability under input failure.} The experiments distinguished
 programmed fallback for a declared missing stream from adaptation to degraded inputs
-that remained present. Matched-exposure comparisons tested whether learned weighting
-added value beyond static fusion, leaving consistent adaptive benefit unresolved.
+that remained present. Comparisons with matched corruption exposure tested whether learned weighting added
+value beyond static fusion. A consistent adaptive benefit remained unresolved.
 
 \textbf{SQ4 --- Interpretation beyond accuracy.} The evaluation combined ranking,
 probability error, class-specific decisions, operating thresholds and grouped
@@ -55,24 +56,24 @@ probabilities or useful fixed-threshold decisions, and where changing the groupi
 changed the uncertainty attached to the same predictions.
 
 \section{Principal Limitations}
-Each dataset imposes a different evidential limit. PHM2026 lacks an independent
+Each dataset limits the conclusions in a different way. PHM2026 lacks an independent
 physical-damage reference, while native outcome definitions and ambiguous robotic events
 constrain what the classification results mean. Incomplete identifiers for tools,
 objects, sessions or participants limit claims of independence beyond the groups
 actually checked.
 
 Several follow-ups reused assessment populations examined during exploratory
-development. Their intervals condition on saved fits and do not capture uncertainty from
-the full selection process. Differences in calibration, training budgets and corruption
-exposure also limit attribution of some contrasts to architecture. Preprocessing before
-the separate four-arm PHM2026 evaluation further compromises that diagnostic's isolation of
-held-out observations.
+development. Their intervals are conditional on the saved fitted models and do not
+capture uncertainty from the full selection process. Calibration, training budgets and
+corruption exposure also differed. These differences limit how much of each contrast
+can be attributed to architecture. In the separate four-arm PHM2026 diagnostic, scaling was fitted before the folds
+were split, allowing held-out observations to influence preprocessing.
 
-Incomplete PHM2026 historical training-source lineage and unavailable ViFailback per-fit
-histories limit independent reconstruction beyond the retained configurations and
-results. ViFailback target-CNN adaptation was assessed on one outer fold, with
-inconclusive matched effects, so its consistency across task folds and seeds remains
-unknown. Robustness to corrupted ViFailback inputs was not measured.
+Incomplete records of the early PHM2026 training scripts and missing histories for
+individual ViFailback fits limit independent reconstruction beyond the retained
+configurations and results. ViFailback CNN fine-tuning on the target task was assessed on one
+outer fold. The matched comparisons were inconclusive, and consistency across task folds
+and seeds remains unknown. Robustness to corrupted ViFailback inputs was not measured.
 
 \section{Priorities for Future Research}
 An independent welding study is the most direct next test of the original question. It
@@ -85,20 +86,23 @@ measurements linked to known teeth would separate physical validity from agreeme
 the photographic proxy.
 
 For REASSEMBLE, a prespecified comparison on untouched recordings should test
-last-quarter visual pooling, the same-sensor hybrid and anchored fusion separately and
-in combination. Matched controls should preserve the relevant fitting, calibration and
-corruption-exposure conditions to estimate their individual and joint effects. These
+pooling frames from the last quarter of an action, combining representations of the same
+sensors, and adjusting fusion weights around a fitted static model. Each change should
+be tested separately and in combination. Controls should preserve the relevant fitting
+procedures, calibration and exposure to corrupted inputs to estimate the individual and
+joint effects. These
 choices were promising in separate exploratory studies; their joint benefit has not
 been established.
 
 For ViFailback, extending matched fine-tuning across the remaining task folds and seeds
-would test whether target-CNN adaptation changes visual ranking and fusion performance
-consistently beyond the currently assessed fold. Missing, degraded and temporally
+would test whether fine-tuning the CNN on the target task consistently changes visual
+ranking and fusion performance beyond the currently assessed fold. Missing, degraded and temporally
 shifted inputs require a separate corruption study with its own scope and resource
 estimate.
 
-Secondary tests could examine stacking with a histogram gradient boosting (HGB) sensor branch in MSM and compare uncalibrated with
-rank-preserving calibrated branch outputs in ViFailback, refitting the logistic stacker (F2) on each
-corresponding training-side prediction bank. These are proposed comparisons with open
+Secondary tests could examine stacking with a sensor branch based on histogram gradient
+boosting (HGB) in MSM. In ViFailback, they could compare uncalibrated branch outputs with
+calibrated outputs that preserve ranking. Each comparison would refit the logistic
+stacker (F2) on the corresponding bank of training-side predictions. These are proposed comparisons with open
 outcomes. Across them, fixed protocols, strong single-input controls and prespecified
 tolerances for clean-performance loss would make any benefit easier to interpret.

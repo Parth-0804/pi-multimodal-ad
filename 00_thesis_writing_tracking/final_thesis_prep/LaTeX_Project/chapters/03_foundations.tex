@@ -160,7 +160,7 @@ Figure~\ref{fig:sensor-patch-tokens} shows how overlapping sensor patches become
 
 \begin{figure}[htbp]
 \centering
-\caption{How overlapping sensor patches become tokens}
+\caption{How Overlapping Sensor Patches Become Tokens}
 \label{fig:sensor-patch-tokens}
 \includegraphics[width=\linewidth]{figures/review_explanatory_20261126/sensor_patch_tokens.pdf}
 \displaynote{One schematic REASSEMBLE sensor channel is shown from an action resampled
@@ -202,7 +202,7 @@ budget used here. They leave open what a pretrained time-series encoder might ac
 
 \begin{table}[htbp]
 \centering
-\caption{What reached the PHM and REASSEMBLE prediction heads}
+\caption{What Reached the PHM and REASSEMBLE Prediction Heads}
 \label{tab:ch3-representations}
 \small\singlespacing
 \setlength{\tabcolsep}{4pt}
@@ -252,7 +252,7 @@ for absolute error. The main PHM experiment used the mean.
 
 \begin{table}[htbp]
 \centering
-\caption{Reference predictions used to judge the models}
+\caption{Reference Predictions Used to Judge the Models}
 \label{tab:ch3-reference-predictors}
 \small\singlespacing
 \setlength{\tabcolsep}{4pt}
@@ -308,7 +308,7 @@ Figure~\ref{fig:fusion-interfaces} shows the inputs to the REASSEMBLE stacker an
 
 \begin{figure}[htbp]
 \centering
-\caption{Inputs to the REASSEMBLE stacker and context gates}
+\caption{Inputs to the REASSEMBLE Stacker and Context Gates}
 \label{fig:fusion-interfaces}
 \includegraphics[width=\linewidth]{figures/fusion_interfaces}
 \displaynote{The 16 camera frames produced one calibrated prediction. Logistic
@@ -333,9 +333,9 @@ Figure~\ref{fig:workflow-phm-feature-fusion} shows this workflow.
 
 \begin{figure}[htbp]
 \centering
-\caption{PHM feature-concatenation workflow}
+\caption{PHM Feature-Concatenation Workflow}
 \label{fig:workflow-phm-feature-fusion}
-\includegraphics[page=1,width=\linewidth]{figures/fusion_workflows_20261126.pdf}
+\includegraphics[page=1,trim={6bp 57bp 6bp 80bp},clip,width=\linewidth]{figures/fusion_workflows_20261126.pdf}
 \displaynote{The inputs are engineered machine features. Post-run photographs define the
 condition-proxy target. Here CI denotes condition indicators.}
 \end{figure}
@@ -353,9 +353,9 @@ Figure~\ref{fig:workflow-equal-averaging} shows this workflow.
 
 \begin{figure}[htbp]
 \centering
-\caption{Equal-averaging workflow (F1)}
+\caption{Equal-Averaging Workflow (F1)}
 \label{fig:workflow-equal-averaging}
-\includegraphics[page=2,width=\linewidth]{figures/fusion_workflows_20261126.pdf}
+\includegraphics[page=2,trim={6bp 69bp 6bp 94bp},clip,width=\linewidth]{figures/fusion_workflows_20261126.pdf}
 \end{figure}
 
 \subsection{Logistic Stacking (F2)}
@@ -377,11 +377,12 @@ Figure~\ref{fig:workflow-logistic-stacking} shows this workflow.
 
 \begin{figure}[htbp]
 \centering
-\caption{Logistic-stacking workflow (F2)}
+\caption{Logistic-Stacking Workflow (F2)}
 \label{fig:workflow-logistic-stacking}
-\includegraphics[page=3,width=\linewidth]{figures/fusion_workflows_20261126.pdf}
+\includegraphics[page=3,trim={6bp 69bp 6bp 94bp},clip,width=\linewidth]{figures/fusion_workflows_20261126.pdf}
 \displaynote{The coefficients and intercept are fixed within each fitted model. Separate
-assessment folds use separately fitted models.}
+assessment folds use separately fitted models. Diagram shorthand: $v=p_v$, $s=p_s$,
+$a=\alpha_v$, and $c=\alpha_s$.}
 \end{figure}
 
 Training F2 required care because its inputs were themselves model predictions.
@@ -443,9 +444,9 @@ Figure~\ref{fig:workflow-context-gating} shows this workflow.
 
 \begin{figure}[htbp]
 \centering
-\caption{Context-based gating workflow (F4--F6)}
+\caption{Context-Based Gating Workflow (F4--F6)}
 \label{fig:workflow-context-gating}
-\includegraphics[page=4,width=\linewidth]{figures/fusion_workflows_20261126.pdf}
+\includegraphics[page=4,trim={6bp 59bp 6bp 78bp},clip,width=\linewidth]{figures/fusion_workflows_20261126.pdf}
 \end{figure}
 
 Earlier fusion methods made other choices about \textit{where} the inputs could
@@ -478,11 +479,13 @@ Figure~\ref{fig:workflow-anchored-adjustment} shows this workflow.
 
 \begin{figure}[htbp]
 \centering
-\caption{Anchored-adjustment workflow}
+\caption{Anchored-Adjustment Workflow}
 \label{fig:workflow-anchored-adjustment}
-\includegraphics[page=5,width=\linewidth]{figures/fusion_workflows_20261126.pdf}
+\includegraphics[page=5,trim={6bp 55bp 6bp 77bp},clip,width=\linewidth]{figures/fusion_workflows_20261126.pdf}
 \displaynote{Both inputs were available in the clean comparison. Known input loss used
-the separate fallback described below.}
+the separate fallback described below. Diagram shorthand: $v=p_v$, $s=p_s$,
+$a=\alpha_v$, and $c=\alpha_s$; the visual and sensor multipliers are
+$m=1+\tanh(h_v(u))$ and $n=1+\tanh(h_s(u))$.}
 \end{figure}
 
 There are theoretical conditions under which adaptive weighting can help
@@ -512,7 +515,7 @@ Transformers gives further examples of training for incomplete inputs
 
 \begin{table}[htbp]
 \centering
-\caption{Where the inputs met in each fusion method}
+\caption{Where the Inputs Met in Each Fusion Method}
 \label{tab:ch3-fusion-interfaces}
 \small\singlespacing
 \setlength{\tabcolsep}{4pt}

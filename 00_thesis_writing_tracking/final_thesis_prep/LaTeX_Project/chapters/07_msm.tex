@@ -1,11 +1,11 @@
 \chapter{MSM Case Study: Manufacturing Fusion, Sensitivity, and Robustness}
 \label{ch:msm}
 
-MSM provides the principal completed external manufacturing evaluation of the
-representation, fusion and controlled-robustness questions. Each prediction concerns a
+MSM provides the main completed test of representations, fusion and controlled
+robustness in another manufacturing domain. Each prediction concerns a
 completed cutting interval, with native abnormal cutting as the positive class. Across
-the tested target and grouping protocols, the logistic sensor branch ranked these
-intervals better than F2, while quality-gate behaviour depended on the input condition.
+the tested target and grouping protocols, sensor-only logistic regression ranked these
+intervals better than logistic stacking (F2), while quality-gate behaviour depended on the input condition.
 The models were fitted on MSM; this study tests applicability in another domain, not
 zero-shot transfer from REASSEMBLE.
 
@@ -18,12 +18,12 @@ The study connects the original questions in a controlled sequence. The frozen C
 interval statistics test a lightweight representation choice (SQ1); averaging, original
 F2 and supplementary quality gates test fusion alternatives (SQ2); controlled input
 stresses and explicit absence fallbacks address a bounded part of robustness (SQ3).
-Target semantics, grouped assessment, probability quality and the distinction between
-software feasibility and predictive value address SQ4. None of these comparisons
-establishes early warning before an abnormal cut or transfer without target-domain
-fitting.
+SQ4 concerns what the target means, how observations are grouped, how reliable the
+probabilities are, and whether usable software also predicts well. These comparisons
+concern completed intervals and models fitted on the target domain; early warning and
+transfer without target-domain fitting remain untested.
 
-The pretrained-initialisation comparison covered three fixed training seeds and the
+The comparison using pretrained initialisation covered three fixed training seeds and the
 specified target, grouping and corruption conditions. An initial development run tested
 the implementation on a small sample. Performance estimates came from the subsequent
 held-out intervals that met the timing and input-coverage criteria.\ev{MSM experimental
@@ -37,16 +37,15 @@ and the smartphone camera is available only in the laboratory material. The eval
 release is the pinned Kaggle version~2 \parencite{MSMKaggle2025}. The retained laboratory
 material covers VM20i and VMX30Ui; the industrial VF10 component is outside this visual
 comparison because it does not supply the corresponding video. The source overview
-describes 56 laboratory experiments. Membership in that inventory is distinct from
-admission to the final paired cohort.
+describes 56 laboratory experiments. Only experiments that met the input requirements entered the final paired cohort.
 
 Native labels distinguish stable normal cutting, intervention-worthy abnormal cutting,
 and stable cutting with a defective tool. Their values are respectively 0, 1 and 2. The
 primary binary outcome is label~1 against labels~0 and~2. A negative outcome therefore
-means stable cutting under this definition; it does not certify a healthy tool. Expert
-annotation uses process behaviour, sound and measurements, so the label is an observed
-process judgment rather than an independently instrumented future-failure endpoint.
-Relabeling every defective-tool interval as abnormal would change the task. The study
+means stable cutting under this definition; it does not certify a healthy tool. Experts assigned labels using process behaviour, sound and measurements. The label
+therefore describes their judgment of the observed process, rather than an independent
+instrument measurement of future failure.
+Relabelling every defective-tool interval as abnormal would change the task. The study
 instead repeats the pipeline after excluding label~2 and retains that as a distinct
 target sensitivity.\ev{MSM target definition}{\EvidenceRef{E072}{}}
 
@@ -75,19 +74,17 @@ validation limits}{\EvidenceRef{E073}{}}
 
 \section{Preparation, Timing Alignment, and Cohort Support}
 Preparation admits examples only when both modalities meet a fixed input contract.
-Acoustic evidence establishes the timing correspondence between video and machine
-measurements. The classifier receives video frames and machine-sensor features derived
+Acoustic patterns are used to align video with machine measurements. The classifier receives video frames and machine-sensor features derived
 from fifteen channels supplied through MTConnect, the manufacturing-equipment data
 exchange standard. The dominant exclusion is lack of validated acoustic timing support, followed by rejected or
 insufficient alignment and numerical gaps. These are technical exclusions, not removals
-based on model correctness. The exclusion record identifies intervals removed before
-modelling. Successful decoding alone does not establish that an anomaly is visible.
+based on model correctness. The exclusion record identifies intervals removed before modelling. Whether an anomaly
+is visible remains a separate question from whether the video can be decoded.
 
 \subsection{Video Timing and Interval Correspondence}
 The initial alignment pilot estimated video--sensor offsets from matching acoustic
-patterns and checked them against withheld acoustic segments. The later laboratory-wide
-audit reused the corrected estimator and rejected ambiguous mappings or mappings with
-insufficient validation support. The input-preparation procedure reuses these accepted offsets without
+patterns and checked them against withheld acoustic segments. The later check across laboratory recordings reused the corrected estimator and rejected
+ambiguous mappings or mappings with insufficient validation support. The input-preparation procedure reuses these accepted offsets without
 fitting them against outcome labels. Its convention is video time equal to
 sensor time plus the accepted offset, within the region supported by the calibration. A
 documented correction matters here: VMX9 uses an offset of $+49.73$~s; the rejected
@@ -95,10 +92,9 @@ $+16.04$~s alias is not an interchangeable alternative. Treating the two alignme
 equivalent would change which visual evidence accompanies each native interval.
 
 Cuts use half-open intervals and uncertainty guards. Each admitted interval has sixteen
-ordered, distinct native frames with source timestamps and content identities. The
-assessment concerns the accepted support, not every point of the original recording. An
-accepted offset supplies a defensible correspondence under the recorded calibration; it
-does not prove hardware synchronisation or eliminate residual timing uncertainty.\ev{MSM
+ordered, distinct native frames with source timestamps and content identities. The assessment covers the accepted intervals, not every point in the original recording.
+An accepted offset links the streams under the recorded calibration, but it does not
+establish hardware synchronisation. Residual timing uncertainty remains.\ev{MSM
 timing and alignment checks}{\EvidenceRef{E073}{}}
 
 \subsection{Visual Coverage and Geometry}
@@ -106,8 +102,7 @@ The frozen recipe corrects the source sample aspect ratio of $3{:}8$ and uses
 aspect-preserving, centred black letterboxing to $640\times640$. This preserves
 geometry instead of stretching narrow process views into a square. Sixteen interval
 frames pass through the same CNN, and spatial and temporal means produce one interval
-representation. Frame order is retained in provenance but is not learned by the
-mean-pooling model.
+representation. The records retain frame order, but the mean-pooling model does not learn it.
 
 At least sixteen distinct native frames are required; repeating a short clip to reach
 the nominal frame count is not accepted as additional temporal coverage. Later stress
@@ -118,7 +113,7 @@ they do not replace independent frame-level annotations.\ev{MSM visual input
 contract}{\EvidenceRef{E066}{}}
 
 \subsection{Sensor Coverage and Measurement Interpretation}
-The evaluated numerical input comprises fifteen MTConnect channels: power, spindle speed
+The numerical model uses fifteen MTConnect channels: power, spindle speed
 and load, feed rate, axis loads, and the supplied RMS-related channels. Six
 channel-major statistics---mean, population standard deviation, RMS, minimum, maximum
 and peak-to-peak---yield ninety values per interval. The channel names and measurement
@@ -127,9 +122,8 @@ signal.
 
 Numerical support must contain at least five finite rows, with no gap greater than
 $0.5$~s including interval edges. The pipeline neither interpolates an unsupported gap
-nor substitutes an accelerometer branch. Means, standard deviations, imputation values
-and corruption scales that require population estimation are fitted only within the
-appropriate training partition. This prevents the assessment distribution from
+nor substitutes an accelerometer branch. When means, standard deviations, imputation values or corruption scales are estimated
+across observations, only the appropriate training partition supplies those observations. This prevents the assessment distribution from
 influencing the numerical normalisation, while leaving the source stream's aggregation
 and latency limitations intact.\ev{MSM numerical coverage}{\EvidenceRef{E073}{}}
 
@@ -192,9 +186,9 @@ $896\rightarrow128\rightarrow1$ head with ReLU and dropout~0.1 supplied the targ
 prediction. It had 114,945 trainable parameters.
 
 The numerical branch is a fresh balanced L2 logistic regression on the ninety
-statistics, with $C=1$. A separately fitted histogram gradient boosting model provides
-the stronger sensor control. It is essential to keep that control separate: F2 consumes
-the logistic branch, not the HGB predictions. Averaging combines the two branch
+statistics, with $C=1$. A separately fitted histogram gradient boosting (HGB) model provides the stronger sensor
+control. F2 still receives predictions from the logistic branch, so HGB remains a
+separate comparison. Averaging combines the two branch
 probabilities without a fitted fusion parameter. Original F2 is a newly fitted
 unweighted L2 logistic model on visual and sensor probabilities generated out of fold.
 No source failure head, scaler, calibrator or fusion coefficient is transferred.\ev{MSM
@@ -203,32 +197,30 @@ executed composition}{\EvidenceRef{E075}{}}
 The clean and augmented quality gates are additional comparisons. They reuse a small
 softmax gate over branch logits, with label-free image-quality summaries, numerical
 variability, missing-channel fractions and availability flags. These summaries may
-encode process context as well as degradation. A changing allocation therefore is not a
-calibrated estimate of modality reliability. This matters because a reliability-aware
-fusion argument requires a quality proxy that actually predicts error, rather than a
-proxy that merely changes with the input \parencite{Zhang2023QMF}. QG-clean uses clean OOF
+encode process context as well as degradation. Changing the weights therefore does not provide a calibrated estimate of input
+reliability. To support reliability-aware fusion, a quality proxy must predict error;
+merely changing with the input is insufficient \parencite{Zhang2023QMF}. QG-clean uses clean OOF
 views. QG-aug sees clean views plus seven predefined lowest-severity corruptions, while
 F2-aug is the exposure-matched static control. Clean fitting, corruption exposure and
 quality conditioning remain separate interventions.
 
-R denotes a different question: initialisation from a specifically completed
-REASSEMBLE-learned CNN. The source checkpoint required by the MSM transfer-eligibility criterion was
-unavailable, so that condition remains unmeasured. This does
-not contradict the P completion or the later, differently specified ViFailback donor
-study. Architecture reuse, generic pretraining and transfer of task-learned weights
-retain separate provenance.
+R denotes initialisation from a CNN that completed the specified REASSEMBLE training.
+The checkpoint required to admit this condition was unavailable, so it remains
+unmeasured. The completed P comparison and the later ViFailback donor study used
+different requirements. Reusing an architecture, using generic pretraining and
+transferring weights learned on a task remain separate comparisons.
 
 \subsection{Implementation Checks and Bounded Development Run}
-The bounded development exercise was an engineering check: its two-epoch,
-at-most-24-interval design restricted head updates and CNN frame forwards and prohibited
-outer-assessment predictions. It could expose shape, gradient, memory or reload errors,
+The development exercise checked the implementation. Its two-epoch, at-most-24-interval
+design limited head updates and the number of frames passed through the CNN. It
+prohibited predictions on the outer assessment data. It could expose shape, gradient, memory or reload errors,
 but could not estimate generalisation. Generalisation was assessed in the subsequent
 evaluation on held-out intervals.
 
 The implementation checks covered partition identities, fitting budgets and checkpoint
 reloads. Refitting F2 from saved clean OOF probabilities reproduced its coefficients,
-and a training-side cache check reproduced the visual features. These checks establish
-consistency of the saved procedure; they do not reproduce stochastic model training.\ev{MSM
+and a training-side cache check reproduced the visual features. These checks confirm that the saved procedure is internally consistent. They did not
+repeat stochastic model training.\ev{MSM
 implementation and reproduction scope}{\EvidenceRef{E076}{}}
 
 \subsection{Evaluation Protocol and Conditions Without Estimates}
@@ -287,8 +279,8 @@ Figure~\ref{fig:msm-results} shows the stronger sensor references and the limite
 
 The visual training diagnostic averaged AP 0.9807 across the nine outer fits
 (three folds by three seeds; range 0.9634--0.9994), compared with mean seed-specific
-pooled held-out AP 0.2989. The training score is an in-sample mean on overlapping training
-sets, not a second pooled assessment score. These predictions did not enter F2.
+pooled held-out AP 0.2989. The training score averages in-sample results from overlapping training sets. It is not
+a second pooled assessment score, and these predictions did not enter F2.
 The gap is consistent with overfitting or acquisition shift, but does not isolate
 visibility, alignment or representation quality as its cause.\ev{Visual training and
 held-out diagnostics}{\EvidenceRef{E135}{}}
@@ -322,7 +314,7 @@ sensitivity analyses, not independent replications.}
 \end{table}
 \ev{All-protocol saved results}{\EvidenceRef{E133}{}, \EvidenceRef{E079}{}}
 
-The sensor-reference ranking also depends on the protocol: logistic sensing has higher
+The sensor-reference ranking also depends on the protocol: sensor-only logistic regression has higher
 mean AP than HGB in four of the six comparisons. HGB leads under the primary
 experiment-grouped protocol and the label-2-excluded calendar-date protocol. The stronger sensor model is therefore not the same
 across all target definitions and grouping choices.
@@ -331,14 +323,14 @@ For the primary experiment-grouped protocol, the mean F2-minus-logistic AP diffe
 of $-0.0717$ has a paired 95\% bootstrap interval of $[-0.1605, +0.0031]$ when
 resampling 45 experiment folders, and $[-0.1004, -0.0515]$ when resampling five calendar
 dates. These intervals use the same held-out predictions with different resampling
-units. The folder interval includes zero; the date interval is wholly negative. Across
-the six protocols, all observed mean differences favour logistic sensing, and five of
-the six folder-bootstrap intervals exclude zero. Both bootstrap schemes hold fits and
-split assignments fixed and cannot account for unidentified equipment reuse.
+units. The folder interval includes zero, leaving the direction unresolved; the date interval
+is wholly negative. Across the six protocols, all observed mean differences favour
+sensor-only logistic regression, and five of the six folder-bootstrap intervals exclude zero. Both
+bootstrap schemes hold the fitted models and split assignments fixed. Neither accounts
+for equipment reuse that the available identifiers cannot reveal.
 
-QG-clean averaged $0.0088$ AP above logistic sensing, with one negative seed and a
-calendar-date bootstrap interval of $[-0.0971, 0.0564]$. The interval admits gains and
-losses and leaves equivalence unresolved.\ev{Milling results and paired bootstrap
+QG-clean averaged $0.0088$ AP above sensor-only logistic regression, with one negative seed and a
+calendar-date bootstrap interval of $[-0.0971, 0.0564]$. The interval allows gains and losses; equivalence remains unresolved.\ev{Milling results and paired bootstrap
 units}{\EvidenceRef{E079}{}, \EvidenceRef{E142}{}}
 
 \section{Investigation C: Input Degradation, Quality Gates, and Fallback}
@@ -381,13 +373,15 @@ Visual corruption slightly raises F2 AP from 0.7569 with clean inputs to
 0.7604--0.7714 across the visual conditions in Table~\ref{tab:msm-robustness}.
 Under occlusion and frame omission, QG-aug reaches 0.8332 and 0.8331, respectively,
 compared with 0.8265 on clean inputs and 0.8286 for the intact logistic sensor branch.
-Reduced influence from weak visual predictions is a plausible explanation, consistent
-with the visual training--assessment gap, but these comparisons do not establish
-visual overfitting as the cause or a general benefit from corrupting inputs.
+Corruption may reduce the influence of weak visual predictions. This explanation is
+consistent with the gap between visual training and assessment scores, but the
+comparisons do not determine whether visual overfitting caused it. They also do not show
+that corrupting inputs generally helps.
 
-Whole-modality absence invokes a separately programmed surviving-branch fallback:
-0.8286 AP without vision and 0.2989 without sensors. Equal fallback scores across
-fusion methods are imposed behaviour, not adaptive recovery learned from data.
+When a whole modality is absent, a programmed fallback returns the surviving branch
+prediction:
+0.8286 AP without vision and 0.2989 without sensors. The fusion methods have equal fallback scores because they follow the same programmed
+rule, not because they learned to recover from missing inputs.
 Differences in augmentation exposure between a gate and its static control would
 confound the effect of quality conditioning.\ev{MSM input perturbation and fallback
 results}{\EvidenceRef{E078}{}}
@@ -397,16 +391,15 @@ For seed~42, F2 had lower AP than sensor-only logistic regression (0.7554 versus
 0.8286), but a lower Brier score (0.0561
 versus 0.0617) and higher F1 score (0.8204 versus 0.8113). QG-clean had higher AP than
 F2, a worse Brier score of 0.0644 and a lower F1 score of 0.7864. Thus the ranking
-comparison favoured logistic sensing, whereas probability error and fixed-threshold
+comparison favoured sensor-only logistic regression, whereas probability error and fixed-threshold
 decisions favoured F2 for this seed. The relative performance of the gates depended on
 the input condition.
 
 The logistic sensor model uses balanced class weights and no fitted primary calibrator,
 whereas F2 is unweighted and fits an intercept and two coefficients to group-OOF branch
 probabilities. These different fitting objectives and probability mappings can affect
-probability error and ranking differently. They offer a plausible explanation for the
-AP--Brier trade-off, but this comparison does not isolate class weighting, the added
-visual input or the fitted mapping as its cause.\ev{MSM seed-42 scores and fitting
+probability error and ranking differently. They could explain the AP--Brier trade-off, but this comparison cannot determine whether
+class weighting, the added visual input or the fitted mapping caused it.\ev{MSM seed-42 scores and fitting
 definitions}{\EvidenceRef{E134}{}, \EvidenceRef{E066}{}, \EvidenceRef{E147}{},
 \EvidenceRef{E148}{}}
 
@@ -416,8 +409,8 @@ experiment-specific appearance could each contribute. Independent annotations of
 visibility and a matched representation comparison on the same groups would help
 distinguish these explanations.
 
-MSM therefore supplies a completed external comparison of representations, fusion,
-target/grouping sensitivity and controlled robustness. Its unavailable R condition
+MSM therefore supplies a completed comparison in another domain, covering
+representations, fusion, changes in target and grouping, and controlled robustness. Its unavailable R condition
 leaves learned-weight transfer unanswered. Chapter~\ref{ch:vifailback} addresses that
 separate question with a specified REASSEMBLE donor and task-disjoint robotic episodes,
 while retaining its narrower adaptation coverage and unexecuted corruption study.
